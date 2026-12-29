@@ -277,6 +277,7 @@ Karst $version - 安装说明
       * VirtualSeat                    载具的“看不见的载员”，各自索敌开火
       * DistributeBuild                每个建筑各提供一份超级武器充能
       * Cinematic                      过场动画时不再锁死鼠标
+      * SimultaneousSpawns             段内写 SimultaneousSpawns=yes 的 Spawns= 载具一次释放全部就绪子机
       * C# 脚本系统                     用 C# 给单位挂事件（每帧/开火/受伤/出场/移除）
 
     详细说明见 docs\ 下的文档；脚本写法见 docs\已有功能0.1.0.md ，可用 API 查 docs\脚本API参考.md 。

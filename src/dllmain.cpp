@@ -17,6 +17,7 @@
 #include <Ext/EmptyReloadSound/EmptyReloadSound.h>
 #include <Ext/ReloadOverride/ReloadOverride.h>
 #include <Ext/BeamWeapon/BeamWeapon.h>
+#include <Ext/SimultaneousSpawns/SimultaneousSpawns.h>
 #include <Ext/VirtualSeat/VirtualSeat.h>
 #include <Ext/DistributeSW/DistributeSW.h>
 #include <Version.h>
@@ -51,7 +52,9 @@
 // Ext\DistributeSW adds NO hook: Ares and Phobos own the head of both
 // SuperClass::Launch and SuperClass::ClickFire, so consumption is detected from
 // the engine's own IsCharged transition instead (see the module header). The
-// count below is therefore 16.
+// count below is therefore 16 before SimultaneousSpawns. Ext\SimultaneousSpawns
+// adds ONE hook, 0x6B73C4 - the SpawnTimer.TimeLeft store inside
+// SpawnManagerClass::Update - so the current count is 17.
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID /*lpReserved*/)
 {
@@ -789,6 +792,32 @@ DEFINE_HOOK(6FDD71, karst_BeamWeapon_Fire, 6)
 	const int weaponIndex = *reinterpret_cast<int*>(R->EBP() + 0xC);
 
 	Karst::Ext::BeamWeapon::OnFire(pOwner, pWeapon, pTarget, weaponIndex);
+
+	return 0;
+}
+
+// ---------------------------------------------------------------------------
+// All sub-aircraft launch together  (0x6B73C4)  --  Ext\SimultaneousSpawns
+// ---------------------------------------------------------------------------
+//
+// SpawnManagerClass::Update (0x6B7230) prepares one Idle spawn node when its
+// SpawnTimer has expired. The same path then starts the next launch timer:
+//
+//   0x006B73C1  mov [esi+0x64], ecx   ; SpawnTimer.TimeLeft = 9 or 20
+//   0x006B73C4  mov ecx, [esi+0x3c]   ; <-- hook here (two 3-byte instructions,
+//   0x006B73C7  mov edx, [ecx+ebx*4]  ;     next instruction at 0x6B73CA)
+//
+// For a carrier whose own rules section sets SimultaneousSpawns=yes, zeroing
+// TimeLeft here makes every following Idle node in the same node loop pass the
+// "timer expired?" test at 0x6B72B3, so the whole flight is prepared in one
+// update and enters TakeOff together. Carriers without that key are untouched.
+// Phobos owns 0x6B73A8/0x6B73B9
+// (the duration stores), not this address; Ares and Kratos do not hook here.
+// ESI is the SpawnManagerClass* throughout this function.
+DEFINE_HOOK(6B73C4, karst_SimultaneousSpawns_SpawnTimer, 6)
+{
+	Karst::Ext::SimultaneousSpawns::OnSpawnTimerWritten(
+		reinterpret_cast<void*>(R->ESI()));
 
 	return 0;
 }

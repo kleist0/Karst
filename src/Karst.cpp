@@ -14,6 +14,7 @@
 #include <Ext/EmptyReloadSound/EmptyReloadSound.h>
 #include <Ext/ReloadOverride/ReloadOverride.h>
 #include <Ext/BeamWeapon/BeamWeapon.h>
+#include <Ext/SimultaneousSpawns/SimultaneousSpawns.h>
 #include <Script/ClrHost.h>
 #include <Version.h>
 
@@ -162,6 +163,11 @@ void KarstExtension::OnGameStart()
 	// A SEPARATE feature (Ext\BeamWeapon). Weapons with Beam=yes fire a muzzle->target
 	// beam that damages its target every frame while the beam is visible.
 	Karst::Ext::BeamWeapon::Init();
+
+	// A SEPARATE feature (Ext\SimultaneousSpawns). A carrier whose rules section
+	// has Spawns= releases every ready sub-aircraft together instead of one at a
+	// time; see src\Ext\SimultaneousSpawns\SimultaneousSpawns.h.
+	Karst::Ext::SimultaneousSpawns::Init();
 
 	// C# scripts. The host is started here so any problem with the assemblies is
 	// reported before the game gets far; the scripts themselves act later, at the
