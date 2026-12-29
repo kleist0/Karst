@@ -15,6 +15,7 @@
 #include <Ext/ReloadOverride/ReloadOverride.h>
 #include <Ext/BeamWeapon/BeamWeapon.h>
 #include <Ext/SimultaneousSpawns/SimultaneousSpawns.h>
+#include <Ext/MissileEvade/MissileEvade.h>
 #include <Script/ClrHost.h>
 #include <Version.h>
 
@@ -168,6 +169,11 @@ void KarstExtension::OnGameStart()
 	// has Spawns= releases every ready sub-aircraft together instead of one at a
 	// time; see src\Ext\SimultaneousSpawns\SimultaneousSpawns.h.
 	Karst::Ext::SimultaneousSpawns::Init();
+
+	// A SEPARATE feature (Ext\MissileEvade). Aircraft whose rules section sets
+	// MissileEvade=yes roll left/right and sidestep when a homing missile is
+	// incoming; see src\Ext\MissileEvade\MissileEvade.h.
+	Karst::Ext::MissileEvade::Init();
 
 	// C# scripts. The host is started here so any problem with the assemblies is
 	// reported before the game gets far; the scripts themselves act later, at the
@@ -333,6 +339,10 @@ void KarstExtension::OnFrame()
 	Karst::Ext::UnitSell::OnFrame();
 
 	Karst::Ext::BeamWeapon::OnFrame();
+
+	// A SEPARATE feature (Ext\MissileEvade). Scans BulletClass::Array for homing
+	// missiles targeting opted-in aircraft and drives their dodge roll.
+	Karst::Ext::MissileEvade::OnFrame();
 
 	// C# scripts: drive their per-frame callback.
 	//

@@ -18,6 +18,7 @@
 #include <Ext/ReloadOverride/ReloadOverride.h>
 #include <Ext/BeamWeapon/BeamWeapon.h>
 #include <Ext/SimultaneousSpawns/SimultaneousSpawns.h>
+#include <Ext/MissileEvade/MissileEvade.h>
 #include <Ext/VirtualSeat/VirtualSeat.h>
 #include <Ext/DistributeSW/DistributeSW.h>
 #include <Version.h>
@@ -54,7 +55,9 @@
 // the engine's own IsCharged transition instead (see the module header). The
 // count below is therefore 16 before SimultaneousSpawns. Ext\SimultaneousSpawns
 // adds ONE hook, 0x6B73C4 - the SpawnTimer.TimeLeft store inside
-// SpawnManagerClass::Update - so the current count is 17.
+// SpawnManagerClass::Update. Ext\MissileEvade adds ONE more, 0x4CF812 - the
+// final copy of FlyLocomotionClass::Draw_Matrix's matrix - so the current count
+// is 18.
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID /*lpReserved*/)
 {
@@ -818,6 +821,26 @@ DEFINE_HOOK(6B73C4, karst_SimultaneousSpawns_SpawnTimer, 6)
 {
 	Karst::Ext::SimultaneousSpawns::OnSpawnTimerWritten(
 		reinterpret_cast<void*>(R->ESI()));
+
+	return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Missile-evade roll  (0x4CF812)  --  Ext\MissileEvade
+// ---------------------------------------------------------------------------
+//
+// FlyLocomotionClass::Draw_Matrix does not read TechnoClass::AngleRotatedSideways
+// for the aircraft body, so a field write alone does not show a roll. At
+// 0x4CF812 the final Matrix3D is in the stack frame at [esp+8] and is about to
+// be copied to the output by `rep movsd`. Kratos owns 0x4CF80D (pitch) and ends
+// at 0x4CF812; this hook starts there, applies the roll with Matrix3D::RotateX,
+// and lets the original `lea esi,[esp+8]` / `mov edi,eax` instructions run.
+DEFINE_HOOK(4CF812, karst_MissileEvade_DrawMatrixRoll, 6)
+{
+	Karst::Ext::MissileEvade::OnDrawMatrix(
+		reinterpret_cast<void*>(R->ESI() - 4),
+		reinterpret_cast<void*>(R->ESP() + 8),
+		reinterpret_cast<void*>(R->EDI()));
 
 	return 0;
 }

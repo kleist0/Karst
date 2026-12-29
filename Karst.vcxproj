@@ -43,6 +43,9 @@
          together instead of one at a time; see
          src\Ext\SimultaneousSpawns\SimultaneousSpawns.h. -->
     <ClCompile Include="src\Ext\SimultaneousSpawns\SimultaneousSpawns.cpp" />
+    <!-- A separate feature: opted-in aircraft roll and sidestep when a homing
+         missile is incoming; see src\Ext\MissileEvade\MissileEvade.h. -->
+    <ClCompile Include="src\Ext\MissileEvade\MissileEvade.cpp" />
     <!-- A separate feature: runtime INI hot reload. Watches only the files whose
          names are listed in karst.hotreload.ini and adds no hook of its own; see
          src\Ext\IniHotReload\IniHotReload.h. -->
@@ -98,6 +101,7 @@
     <ClInclude Include="src\Ext\ReloadOverride\ReloadOverride.h" />
     <ClInclude Include="src\Ext\BeamWeapon\BeamWeapon.h" />
     <ClInclude Include="src\Ext\SimultaneousSpawns\SimultaneousSpawns.h" />
+    <ClInclude Include="src\Ext\MissileEvade\MissileEvade.h" />
     <ClInclude Include="src\Script\ClrHost.h" />
     <None Include="docs\IniHotReload.md" />
     <None Include="tools\smoke_test.cpp" />
